@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pişti">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Pişti Puan</title>
+<style>
+  :root{
+    --bg:#0f3d2e; --bg2:#14533e; --card:#fdfaf3; --ink:#1d2621; --muted:#6b7a72;
+    --gold:#f2c14e; --red:#c8423b; --t1:#2f7de1; --t2:#e0603a; --line:#e6e0d2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(ellipse at top,var(--bg2),var(--bg) 70%) fixed;
+    color:#fff; -webkit-user-select:none; user-select:none;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .screen{display:none;min-height:100vh;padding:18px 16px 120px;max-width:560px;margin:0 auto}
+  .screen.active{display:block}
+  h1{font-size:34px;margin:28px 0 4px;letter-spacing:-.5px}
+  h2{font-size:24px;margin:8px 0 18px}
+  .sub{color:#cfe3d8;margin:0 0 26px;font-size:15px}
+  .logo{font-size:56px;margin-top:30px}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;font-size:18px;font-weight:700;
+       background:var(--gold);color:#3a2c00;margin:12px 0;cursor:pointer}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.small{padding:11px;font-size:15px;border-radius:12px;margin:0}
+  .choice{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:20px;margin:14px 0;
+          background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .choice:active{transform:scale(.98)}
+  .choice b{display:block;font-size:22px;margin-bottom:4px}
+  .choice span{color:var(--muted);font-size:15px}
+  .choice .ic{float:right;font-size:34px;line-height:1}
+  .back{background:none;border:0;color:#cfe3d8;font-size:17px;padding:8px 0;cursor:pointer}
+  label{display:block;font-size:14px;color:#cfe3d8;margin:14px 0 6px}
+  input[type=text]{width:100%;font-size:18px;padding:14px;border-radius:12px;border:0;background:var(--card);color:var(--ink)}
+  .teambox{background:rgba(255,255,255,.08);border-radius:16px;padding:6px 14px 16px;margin:14px 0}
+  .teambox h3{margin:10px 0 0;font-size:16px}
+  .err{color:#ffb4ac;font-size:14px;min-height:18px;margin:6px 0}
+
+  /* Oyun ekranı */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chip{background:rgba(0,0,0,.25);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+  .chip.hot{background:var(--gold);color:#3a2c00}
+  .score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .score div{background:var(--card);color:var(--ink);border-radius:18px;padding:14px 10px;text-align:center;border-top:6px solid var(--t1)}
+  .score div:last-child{border-top-color:var(--t2)}
+  .score small{display:block;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score strong{font-size:44px;font-variant-numeric:tabular-nums}
+  .score div.lead{box-shadow:0 0 0 3px var(--gold)}
+  table{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;font-variant-numeric:tabular-nums}
+  th,td{padding:11px 8px;text-align:center;border-bottom:1px solid var(--line)}
+  th{font-size:13px;color:var(--muted);font-weight:700;background:#f4efe2}
+  th.t1{color:var(--t1)} th.t2{color:var(--t2)}
+  td:first-child{color:var(--muted);font-weight:600;font-size:14px;width:64px}
+  td .pts{font-size:20px;font-weight:800;display:block}
+  td .det{font-size:12px;color:var(--muted)}
+  tbody tr{cursor:pointer}
+  tbody tr:active{background:#f1ead8}
+  tfoot td{font-weight:800;font-size:22px;background:#f4efe2;border-bottom:0}
+  tfoot td:first-child{font-size:14px}
+  .empty{background:rgba(255,255,255,.08);border-radius:16px;padding:22px;text-align:center;color:#cfe3d8}
+  .hint{font-size:13px;color:#cfe3d8;text-align:center;margin:8px 0}
+  .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+          background:linear-gradient(transparent,var(--bg) 35%)}
+  .bottom .btn{max-width:528px;margin:0 auto}
+  .banner{background:var(--gold);color:#3a2c00;border-radius:16px;padding:14px;text-align:center;font-weight:700;margin:10px 0}
+
+  /* Alttan açılan pencere */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .sheet-bg.open{display:flex}
+  .sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;
+         padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheet h2{margin:2px 0 12px;color:var(--ink)}
+  .tpanel{border-radius:16px;padding:12px 14px;margin:10px 0;background:#f4efe2;border-left:6px solid var(--t1)}
+  .tpanel.b{border-left-color:var(--t2)}
+  .tpanel .nm{font-weight:800;font-size:17px;display:flex;justify-content:space-between}
+  .tpanel .nm em{font-style:normal;color:var(--muted);font-weight:700}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .row span{font-size:16px}
+  .row span small{display:block;color:var(--muted);font-size:12px}
+  .num{width:84px;font-size:22px;font-weight:700;text-align:center;padding:9px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+  .num:focus{outline:none;border-color:var(--gold)}
+  .step{display:flex;align-items:center;gap:6px}
+  .step button{width:42px;height:42px;border-radius:12px;border:0;background:#fff;font-size:24px;font-weight:700;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .step button:active{background:var(--gold)}
+  .step output{width:34px;text-align:center;font-size:22px;font-weight:800}
+  .sheet .err{color:var(--red)}
+  .sheet .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .sheet .btn.ghost{background:#e8e2d3;color:var(--ink)}
+
+  /* Kazanan */
+  .win{position:fixed;inset:0;background:rgba(5,25,18,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:30px;text-align:center}
+  .win.open{display:flex}
+  .win .cup{font-size:90px;animation:pop .6s ease}
+  .win h1{font-size:32px;margin:10px 0}
+  .win p{color:#cfe3d8;font-size:18px;margin:0 0 24px}
+  .win .btn{max-width:360px}
+  @keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+  .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-150%);transition:transform .3s;
+         background:var(--gold);color:#3a2c00;font-weight:700;padding:13px 18px;border-radius:14px;z-index:30;width:calc(100% - 32px);max-width:500px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  .toast.show{transform:translate(-50%,0)}
+
+  /* Geçmiş */
+  .tally{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tally div{background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:700}
+  .tally div b{color:var(--red);margin-left:6px}
+  .hitem{background:var(--card);color:var(--ink);border-radius:16px;padding:14px;margin:10px 0;cursor:pointer}
+  .hitem .meta{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .hitem .line{display:flex;justify-content:space-between;font-size:16px;margin:3px 0}
+  .hitem .line.w{font-weight:800}
+  .hitem .line.w span:first-child::after{content:" 🏆"}
+</style>
+</head>
+<body>
+
+<!-- ANA SAYFA -->
+<section class="screen active" id="s-home">
+  <div class="logo">🃏</div>
+  <h1>Pişti Puan</h1>
+  <p class="sub">Not defterini bırak, puanları buraya yaz.</p>
+  <button class="btn" id="b-continue" style="display:none">▶️ Oyuna Devam Et</button>
+  <button class="btn" id="b-new">➕ Yeni Oyun</button>
+  <button class="btn ghost" id="b-history">📜 Geçmiş Oyunlar</button>
+</section>
+
+<!-- 1: OYUN TÜRÜ -->
+<section class="screen" id="s-mode">
+  <button class="back" data-go="s-home">‹ Geri</button>
+  <h2>Kim kazansın?</h2>
+  <button class="choice" data-mode="101"><span class="ic">🎯</span><b>101 Puan</b><span>101 puana ilk ulaşan kazanır</span></button>
+  <button class="choice" data-mode="7el"><span class="ic">7️⃣</span><b>7 El</b><span>7 elin sonunda puanı fazla olan kazanır</span></button>
+</section>
+
+<!-- 2: TEKLİ / EŞLİ -->
+<section class="screen" id="s-type">
+  <button class="back" data-go="s-mode">‹ Geri</button>
+  <h2>Nasıl oynayacaksınız?</h2>
+  <button class="choice" data-type="tekli"><span class="ic">👤</span><b>Tekli</b><span>Bire bir, 2 kişi</span></button>
+  <button class="choice" data-type="esli"><span class="ic">👥</span><b>Eşli</b><span>2'ye 2, 4 kişi</span></button>
+</section>
+
+<!-- 3: İSİMLER -->
+<section class="screen" id="s-names">
+  <button class="back" data-go="s-type">‹ Geri</button>
+  <h2>İsimleri yazın</h2>
+  <div id="names-form"></div>
+  <div class="err" id="names-err"></div>
+  <button class="btn" id="b-start">Oyunu Başlat 🃏</button>
+</section>
+
+<!-- OYUN -->
+<section class="screen" id="s-game">
+  <div class="topbar">
+    <button class="back" id="b-game-home">‹ Ana Sayfa</button>
+    <span class="chip" id="g-chip"></span>
+  </div>
+  <div class="score" id="g-score"></div>
+  <div id="g-banner"></div>
+  <div id="g-table"></div>
+  <p class="hint" id="g-hint">Bir eli düzeltmek veya silmek için satırına dokun.</p>
+  <div class="bottom"><button class="btn" id="b-add">➕ El Sonucunu Gir</button></div>
+</section>
+
+<!-- GEÇMİŞ -->
+<section class="screen" id="s-history">
+  <button class="back" data-go="s-home">‹ Geri</button>
+  <h2>Geçmiş Oyunlar</h2>
+  <div id="h-list"></div>
+</section>
+
+<!-- EL GİRME PENCERESİ -->
+<div class="sheet-bg" id="sheet">
+  <div class="sheet">
+    <h2 id="sh-title">1. El</h2>
+    <div id="sh-body"></div>
+    <div class="err" id="sh-err"></div>
+    <div class="btns" id="sh-btns"></div>
+  </div>
+</div>
+
+<!-- GEÇMİŞ DETAY PENCERESİ -->
+<div class="sheet-bg" id="hsheet">
+  <div class="sheet">
+    <h2 id="hs-title"></h2>
+    <div id="hs-body"></div>
+    <div class="btns">
+      <button class="btn danger small" id="hs-del">Bu Oyunu Sil</button>
+      <button class="btn small" id="hs-close">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- KAZANAN -->
+<div class="win" id="win">
+  <div class="cup">🏆</div>
+  <h1 id="w-name"></h1>
+  <p id="w-score"></p>
+  <button class="btn" id="w-new">➕ Yeni Oyun</button>
+  <button class="btn ghost" id="w-table">Tabloyu Gör</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Kayıt ---------- */
+const K_CUR = 'pisti_current', K_HIS = 'pisti_history';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let game = load(K_CUR, null);
+let setup = {};
+
+/* ---------- Puan kuralları ---------- */
+const PISTI = 10, JILET = 20, START_TARGET = 101, EXTEND = 50, HANDS_7 = 7;
+const handScore = h => (h.kart || 0) + h.pisti * PISTI + h.jilet * JILET;
+
+/* Tüm elleri baştan oynatıp oyunun durumunu hesaplar */
+function computeStatus(g) {
+  const totals = [0, 0];
+  let target = START_TARGET, winner = null, extended = false, tieExtra = false;
+  const rows = [];
+  for (let i = 0; i < g.hands.length; i++) {
+    const h = g.hands[i];
+    const s = [handScore(h[0]), handScore(h[1])];
+    totals[0] += s[0]; totals[1] += s[1];
+    rows.push({ s, totals: [...totals] });
+    if (g.mode === '101') {
+      // Aynı elde iki taraf da hedefi geçtiyse hedef 50 uzar (101 → 151 → 201 ...)
+      while (totals[0] >= target && totals[1] >= target) { target += EXTEND; extended = true; }
+      if (totals[0] >= target) winner = 0;
+      else if (totals[1] >= target) winner = 1;
+    } else {
+      if (i + 1 >= HANDS_7) {
+        if (totals[0] > totals[1]) winner = 0;
+        else if (totals[1] > totals[0]) winner = 1;
+        else tieExtra = true; // berabere → bir el daha
+      }
+    }
+    if (winner !== null) break;
+  }
+  return { totals, target, winner, extended, tieExtra, rows, finished: winner !== null };
+}
+
+/* ---------- Ekran geçişleri ---------- */
+const $ = id => document.getElementById(id);
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0, 0);
+  if (id === 's-home') renderHome();
+  if (id === 's-history') renderHistory();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Ana sayfa ---------- */
+function renderHome() {
+  $('b-continue').style.display = game && !computeStatus(game).finished ? 'block' : 'none';
+}
+$('b-continue').onclick = () => { go('s-game'); renderGame(); };
+$('b-new').onclick = () => {
+  if (game && !computeStatus(game).finished && game.hands.length &&
+      !confirm('Yarım kalan oyun silinecek. Yeni oyun başlasın mı?')) return;
+  setup = {}; go('s-mode');
+};
+$('b-history').onclick = () => go('s-history');
+
+/* ---------- Kurulum ---------- */
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setup.mode = b.dataset.mode; go('s-type'); });
+document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { setup.type = b.dataset.type; buildNames(); go('s-names'); });
+
+function buildNames() {
+  const f = $('names-form'); $('names-err').textContent = '';
+  if (setup.type === 'tekli') {
+    f.innerHTML = `
+      <label>1. Oyuncu</label><input type="text" id="n0" placeholder="örn. Enes" autocomplete="off">
+      <label>2. Oyuncu</label><input type="text" id="n1" placeholder="örn. Sena" autocomplete="off">`;
+  } else {
+    f.innerHTML = `
+      <div class="teambox"><h3 style="color:#8fbcff">1. Takım</h3>
+        <label>1. kişi</label><input type="text" id="n0" placeholder="örn. Enes" autocomplete="off">
+        <label>2. kişi</label><input type="text" id="n1" placeholder="örn. Elif" autocomplete="off"></div>
+      <div class="teambox"><h3 style="color:#ffb39a">2. Takım</h3>
+        <label>1. kişi</label><input type="text" id="n2" placeholder="örn. Sena" autocomplete="off">
+        <label>2. kişi</label><input type="text" id="n3" placeholder="örn. Hüseyin" autocomplete="off"></div>`;
+  }
+}
+$('b-start').onclick = () => {
+  const n = setup.type === 'tekli' ? 2 : 4;
+  const v = [...Array(n)].map((_, i) => $('n' + i).value.trim());
+  if (v.some(x => !x)) { $('names-err').textContent = 'Lütfen bütün isimleri yaz.'; return; }
+  const teams = setup.type === 'tekli' ? [v[0], v[1]] : [`${v[0]} - ${v[1]}`, `${v[2]} - ${v[3]}`];
+  game = { id: Date.now(), date: new Date().toISOString(), mode: setup.mode, type: setup.type, teams, hands: [] };
+  save(K_CUR, game);
+  go('s-game'); renderGame();
+};
+
+/* ---------- Oyun ekranı ---------- */
+$('b-game-home').onclick = () => go('s-home');
+
+function detail(h) {
+  const p = [];
+  if (h.pisti) p.push(`${h.pisti} pişti`);
+  if (h.jilet) p.push(`${h.jilet} jilet`);
+  return `${h.kart} kart` + (p.length ? ' + ' + p.join(' + ') : '');
+}
+
+function renderGame() {
+  const st = computeStatus(game);
+  const [a, b] = game.teams;
+  // Üst bilgi
+  const chip = $('g-chip');
+  if (game.mode === '101') {
+    chip.textContent = `🎯 Hedef: ${st.target}`;
+    chip.classList.toggle('hot', st.target > START_TARGET);
+  } else {
+    const n = game.hands.length;
+    chip.textContent = n >= HANDS_7 && !st.finished ? `${n + 1}. El · Uzatma` : `El: ${Math.min(n, HANDS_7)}/${HANDS_7}`;
+    chip.classList.toggle('hot', n >= HANDS_7);
+  }
+  const lead = st.totals[0] === st.totals[1] ? -1 : (st.totals[0] > st.totals[1] ? 0 : 1);
+  $('g-score').innerHTML = [0, 1].map(i =>
+    `<div class="${lead === i ? 'lead' : ''}"><small>${esc(game.teams[i])}</small><strong>${st.totals[i]}</strong></div>`).join('');
+
+  // Bilgi şeridi
+  let banner = '';
+  if (st.finished) banner = `🏆 ${esc(game.teams[st.winner])} kazandı!`;
+  else if (game.mode === '101' && st.extended) banner = `İki taraf da aynı elde geçti, hedef ${st.target}'e uzadı!`;
+  else if (game.mode === '7el' && st.tieExtra) banner = 'Puanlar eşit! Bir el daha oynanacak.';
+  $('g-banner').innerHTML = banner ? `<div class="banner">${banner}</div>` : '';
+
+  // Tablo
+  if (!game.hands.length) {
+    $('g-table').innerHTML = `<div class="empty">Henüz el yok.<br>İlk el bitince aşağıdaki düğmeye bas.</div>`;
+    $('g-hint').style.display = 'none';
+  } else {
+    $('g-hint').style.display = 'block';
+    const body = game.hands.map((h, i) =>
+      `<tr data-i="${i}"><td>${i + 1}. El</td>` +
+      [0, 1].map(t => `<td><span class="pts">${handScore(h[t])}</span><span class="det">${detail(h[t])}</span></td>`).join('') +
+      `</tr>`).join('');
+    $('g-table').innerHTML = `<table>
+      <thead><tr><th>El</th><th class="t1">${esc(a)}</th><th class="t2">${esc(b)}</th></tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td>TOPLAM</td><td>${st.totals[0]}</td><td>${st.totals[1]}</td></tr></tfoot></table>`;
+    $('g-table').querySelectorAll('tbody tr').forEach(r => r.onclick = () => openSheet(+r.dataset.i));
+  }
+
+  // Alt düğme
+  const add = $('b-add');
+  if (st.finished) { add.textContent = '➕ Yeni Oyun'; add.onclick = () => { setup = {}; go('s-mode'); }; }
+  else { add.textContent = `➕ ${game.hands.length + 1}. El Sonucunu Gir`; add.onclick = () => openSheet(null); }
+}
+
+/* ---------- Bitiş ve geçmiş ---------- */
+function afterChange(prevFinished) {
+  save(K_CUR, game);
+  const st = computeStatus(game);
+  let his = load(K_HIS, []).filter(x => x.id !== game.id);
+  if (st.finished) {
+    his.unshift({ ...game, totals: st.totals, winner: st.winner, endTarget: st.target });
+  }
+  save(K_HIS, his);
+  renderGame();
+  if (st.finished && !prevFinished) showWinner(st);
+  return st;
+}
+
+function showWinner(st) {
+  $('w-name').textContent = `${game.teams[st.winner]} kazandı!`;
+  $('w-score').textContent = `${st.totals[st.winner]} – ${st.totals[1 - st.winner]}`;
+  $('win').classList.add('open');
+}
+$('w-new').onclick = () => { $('win').classList.remove('open'); setup = {}; go('s-mode'); };
+$('w-table').onclick = () => $('win').classList.remove('open');
+
+/* ---------- El girme / düzeltme ---------- */
+let editIndex = null;
+function stepper(id, val) {
+  return `<div class="step"><button type="button" data-s="${id}" data-d="-1">−</button>
+    <output id="${id}">${val}</output><button type="button" data-s="${id}" data-d="1">+</button></div>`;
+}
+function openSheet(i) {
+  editIndex = i;
+  const h = i === null ? [{ kart: '', pisti: 0, jilet: 0 }, { kart: '', pisti: 0, jilet: 0 }] : game.hands[i];
+  const no = i === null ? game.hands.length + 1 : i + 1;
+  $('sh-title').textContent = i === null ? `${no}. El Sonucu` : `${no}. Eli Düzelt`;
+  $('sh-err').textContent = '';
+  $('sh-body').innerHTML = [0, 1].map(t => `
+    <div class="tpanel ${t ? 'b' : ''}">
+      <div class="nm">${esc(game.teams[t])} <em id="sum${t}">0 puan</em></div>
+      <div class="row"><span>Kart puanı<small>(as, vale, 2'li, 10'lu, kart fazlası)</small></span>
+        <input class="num" id="k${t}" type="number" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="${h[t].kart}"></div>
+      <div class="row"><span>Pişti<small>10 puan</small></span>${stepper('p' + t, h[t].pisti)}</div>
+      <div class="row"><span>Jilet piştisi<small>20 puan</small></span>${stepper('j' + t, h[t].jilet)}</div>
+    </div>`).join('');
+  $('sh-btns').innerHTML = i === null
+    ? `<button class="btn ghost small" id="sh-cancel">Vazgeç</button><button class="btn small" id="sh-save">Kaydet</button>`
+    : `<button class="btn danger small" id="sh-del">Eli Sil</button><button class="btn small" id="sh-save">Kaydet</button>
+       <button class="btn ghost small" id="sh-cancel" style="grid-column:1/3">Vazgeç</button>`;
+  $('sh-body').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const o = $(b.dataset.s); o.textContent = Math.max(0, +o.textContent + +b.dataset.d); updSums();
+  });
+  $('sh-body').querySelectorAll('.num').forEach(x => x.oninput = updSums);
+  $('sh-cancel').onclick = closeSheet;
+  $('sh-save').onclick = saveHand;
+  if ($('sh-del')) $('sh-del').onclick = () => {
+    if (!confirm(`${no}. el silinsin mi?`)) return;
+    game.hands.splice(editIndex, 1); closeSheet(); afterChange(true); toast(`${no}. el silindi`);
+  };
+  updSums();
+  $('sheet').classList.add('open');
+}
+function readTeam(t) {
+  const raw = $('k' + t).value.trim();
+  return { raw, kart: raw === '' ? 0 : parseInt(raw, 10), pisti: +$('p' + t).textContent, jilet: +$('j' + t).textContent };
+}
+function updSums() { [0, 1].forEach(t => $('sum' + t).textContent = handScore(readTeam(t)) + ' puan'); }
+function closeSheet() { $('sheet').classList.remove('open'); document.activeElement?.blur(); }
+$('sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+
+function saveHand() {
+  const r = [readTeam(0), readTeam(1)];
+  for (let t = 0; t < 2; t++) {
+    if (r[t].raw === '') { $('sh-err').textContent = `${game.teams[t]} için kart puanını yaz (yoksa 0 yaz).`; return; }
+    if (!/^\d+$/.test(r[t].raw) || r[t].kart > 16) { $('sh-err').textContent = 'Kart puanı 0 ile 16 arasında olmalı.'; return; }
+  }
+  if (r[0].kart + r[1].kart > 16) { $('sh-err').textContent = `İki tarafın kart puanı toplamı 16'yı geçemez (şu an ${r[0].kart + r[1].kart}).`; return; }
+  const hand = r.map(({ kart, pisti, jilet }) => ({ kart, pisti, jilet }));
+  const before = computeStatus(game);
+  const wasFinished = before.finished, oldTarget = before.target;
+  if (editIndex === null) game.hands.push(hand); else game.hands[editIndex] = hand;
+  closeSheet();
+  const st = afterChange(wasFinished);
+  if (!st.finished) {
+    if (game.mode === '101' && st.target > oldTarget) toast(`İkiniz de aynı elde geçtiniz! Hedef ${st.target}'e uzadı 🔥`);
+    else if (game.mode === '7el' && st.tieExtra && game.hands.length >= HANDS_7) toast('Puanlar eşit! Bir el daha oynanacak.');
+    else if (editIndex !== null) toast('El düzeltildi ✔');
+  }
+}
+
+/* ---------- Geçmiş ---------- */
+function renderHistory() {
+  const his = load(K_HIS, []);
+  if (!his.length) { $('h-list').innerHTML = '<div class="empty">Henüz biten oyun yok.</div>'; return; }
+  const tally = {};
+  his.forEach(g => { const n = g.teams[g.winner]; tally[n] = (tally[n] || 0) + 1; });
+  const tl = Object.entries(tally).sort((x, y) => y[1] - x[1])
+    .map(([n, c]) => `<div>${esc(n)}<b>${c} galibiyet</b></div>`).join('');
+  $('h-list').innerHTML = `<label>Kim kaç kere kazandı</label><div class="tally">${tl}</div>` +
+    his.map(g => {
+      const d = new Date(g.date);
+      const ds = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' +
+                 d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      return `<div class="hitem" data-id="${g.id}">
+        <div class="meta">${ds} · ${g.mode === '101' ? 'Hedef ' + g.endTarget : '7 El'} · ${g.type === 'tekli' ? 'Tekli' : 'Eşli'} · ${g.hands.length} el</div>
+        ${[0, 1].map(t => `<div class="line ${g.winner === t ? 'w' : ''}"><span>${esc(g.teams[t])}</span><span>${g.totals[t]}</span></div>`).join('')}
+      </div>`;
+    }).join('') +
+    `<button class="btn danger" id="h-clear" style="margin-top:24px">Tüm Geçmişi Sil</button>`;
+  $('h-list').querySelectorAll('.hitem').forEach(x => x.onclick = () => openHistory(+x.dataset.id));
+  $('h-clear').onclick = () => {
+    if (confirm('Bütün geçmiş oyunlar silinsin mi? Bu geri alınamaz.')) { save(K_HIS, []); renderHistory(); }
+  };
+}
+let hOpen = null;
+function openHistory(id) {
+  const g = load(K_HIS, []).find(x => x.id === id); if (!g) return;
+  hOpen = id;
+  $('hs-title').textContent = `🏆 ${g.teams[g.winner]}`;
+  const body = g.hands.map((h, i) => `<tr><td>${i + 1}. El</td>` +
+    [0, 1].map(t => `<td><span class="pts">${handScore(h[t])}</span><span class="det">${detail(h[t])}</span></td>`).join('') + '</tr>').join('');
+  $('hs-body').innerHTML = `<table>
+    <thead><tr><th>El</th><th class="t1">${esc(g.teams[0])}</th><th class="t2">${esc(g.teams[1])}</th></tr></thead>
+    <tbody>${body}</tbody>
+    <tfoot><tr><td>TOPLAM</td><td>${g.totals[0]}</td><td>${g.totals[1]}</td></tr></tfoot></table>`;
+  $('hsheet').classList.add('open');
+}
+$('hs-close').onclick = () => $('hsheet').classList.remove('open');
+$('hsheet').onclick = e => { if (e.target.id === 'hsheet') $('hsheet').classList.remove('open'); };
+$('hs-del').onclick = () => {
+  if (!confirm('Bu oyun geçmişten silinsin mi?')) return;
+  save(K_HIS, load(K_HIS, []).filter(x => x.id !== hOpen));
+  $('hsheet').classList.remove('open'); renderHistory();
+};
+
+/* ---------- Açılış ---------- */
+renderHome();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
